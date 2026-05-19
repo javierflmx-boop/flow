@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLOW // 407</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000000;
+    --panel: #0a0a0a;
+    --teal: #00f5de;
+    --teal-dim: #00d4bf;
+    --teal-glow: rgba(0,245,222,0.2);
+    --teal-faint: rgba(0,245,222,0.07);
+    --text: #00f5de;
+    --text-dim: #00c8b4;
+    --text-faint: #008f80;
+    --white: #ffffff;
+    --pending: #00f5de;
+    --confirmed: #00ff99;
+    --received: rgba(0,245,222,0.35);
+    --gray-line: #2a2a2a;
+    --gray-accent: #444444;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: #000000;
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    border-left: 3px solid #2a2a2a;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, #555 0%, #2a2a2a 50%, transparent 100%);
+    z-index: 999;
+  }
+
+  /* Subtle scanline texture */
+  body::before {
+    content:'';
+    position: fixed;
+    inset:0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid #1e1e1e;
+  }
+
+  .clock-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .clock {
+    font-family: 'Orbitron', monospace;
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    border: 2px solid var(--teal);
+    padding: 6px 14px;
+    border-radius: 8px;
+    box-shadow: 0 0 12px var(--teal-glow), inset 0 0 10px var(--teal-faint);
+    animation: pulse-border 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-border {
+    0%,100% { box-shadow: 0 0 12px var(--teal-glow), inset 0 0 10px var(--teal-faint); }
+    50%      { box-shadow: 0 0 22px rgba(0,229,204,0.35), inset 0 0 16px rgba(0,229,204,0.12); }
+  }
+
+  .app-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: #00c8b4;
+    text-transform: uppercase;
+  }
+
+  .total-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .total-label {
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: #008f80;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .total-amount {
+    font-family: 'Orbitron', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: #FFB800;
+    text-shadow: 0 0 18px rgba(255,184,0,0.45), 0 0 6px rgba(255,184,0,0.2);
+  }
+
+  /* ─── SUMMARY BAR ─── */
+  .summary-bar {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid #1a1a1a;
+  }
+
+  .summary-item {
+    flex: 1;
+    padding: 12px 16px;
+    border-right: 1px solid #1a1a1a;
+    position: relative;
+  }
+  .summary-item:last-child { border-right: none; }
+
+  .s-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #008f80;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .s-value {
+    font-family: 'Orbitron', monospace;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .s-value.confirmed { color: var(--confirmed); }
+  .s-value.pending   { color: var(--teal); }
+  .s-value.received  { color: var(--text-dim); }
+
+  /* ─── MAIN FEED ─── */
+  .feed {
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .feed-title {
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: #008f80;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    padding-left: 20px;
+  }
+
+  /* Timeline entry */
+  .entry {
+    display: flex;
+    gap: 0;
+    position: relative;
+    padding-bottom: 28px;
+    animation: fadeIn 0.4s ease forwards;
+    opacity: 0;
+  }
+
+  @keyframes fadeIn {
+    from { opacity:0; transform: translateX(-8px); }
+    to   { opacity:1; transform: translateX(0); }
+  }
+
+  .entry-timeline {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 20px;
+    flex-shrink: 0;
+  }
+
+  .entry-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 8px var(--teal-glow);
+    flex-shrink: 0;
+    margin-top: 3px;
+    transition: all 0.2s;
+  }
+
+  .entry.status-received .entry-dot {
+    background: var(--text-dim);
+    box-shadow: none;
+  }
+
+  .entry.status-confirmed .entry-dot {
+    background: var(--confirmed);
+    box-shadow: 0 0 8px rgba(0,255,136,0.4);
+  }
+
+  .entry-line {
+    width: 1px;
+    flex: 1;
+    background: #222222;
+    margin-top: 4px;
+  }
+
+  .entry:last-child .entry-line { display: none; }
+
+  .entry-body {
+    flex: 1;
+    padding-left: 16px;
+  }
+
+  .entry-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .entry-source {
+    font-family: 'Orbitron', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    flex: 1;
+  }
+
+  .entry.status-received .entry-source { color: var(--text-dim); }
+  .entry.status-confirmed .entry-source { color: var(--confirmed); }
+
+  .entry-amount {
+    font-family: 'Orbitron', monospace;
+    font-size: 16px;
+    font-weight: 900;
+    color: #FFB800;
+    white-space: nowrap;
+    text-shadow: 0 0 12px rgba(255,184,0,0.35);
+  }
+
+  .entry.status-received .entry-amount { color: var(--text-dim); text-shadow: none; }
+  .entry.status-confirmed .entry-amount { color: #FFB800; text-shadow: 0 0 12px rgba(255,184,0,0.35); }
+
+  .entry-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .meta-line {
+    font-size: 13px;
+    color: #00c8b4;
+    letter-spacing: 0.5px;
+  }
+
+  .meta-line span {
+    color: #008f80;
+    margin-right: 6px;
+    letter-spacing: 1px;
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+
+  .status-badge {
+    display: inline-block;
+    font-size: 9px;
+    letter-spacing: 2px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    margin-top: 6px;
+    border: 1px solid;
+  }
+
+  .status-badge.pending  { color: var(--teal); border-color: rgba(0,229,204,0.4); background: rgba(0,229,204,0.06); }
+  .status-badge.confirmed { color: var(--confirmed); border-color: rgba(0,255,136,0.4); background: rgba(0,255,136,0.06); }
+  .status-badge.received  { color: var(--text-faint); border-color: rgba(0,229,204,0.15); background: transparent; }
+
+  /* Countdown chip */
+  .countdown-chip {
+    font-size: 10px;
+    color: var(--teal);
+    letter-spacing: 1px;
+    margin-top: 4px;
+    opacity: 0.8;
+  }
+
+  /* ─── ADD FORM ─── */
+  .add-section {
+    margin: 0 20px 24px;
+    border: 1px solid #1e1e1e;
+    border-radius: 10px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.02);
+  }
+
+  .add-toggle {
+    width: 100%;
+    background: none;
+    border: none;
+    color: var(--teal);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 14px 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.2s;
+  }
+
+  .add-toggle:hover { background: rgba(0,229,204,0.08); }
+
+  .add-toggle .plus {
+    font-family: 'Orbitron', monospace;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--teal);
+  }
+
+  .add-form {
+    padding: 0 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .form-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #008f80;
+    text-transform: uppercase;
+  }
+
+  .form-input {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid #2a2a2a;
+    border-radius: 6px;
+    color: var(--teal);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    padding: 10px 12px;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .form-input::placeholder { color: var(--text-faint); }
+  .form-input:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 10px var(--teal-glow);
+  }
+
+  .form-input option { background: #0d0d0d; }
+
+  .two-col { display: flex; gap: 12px; }
+  .two-col .form-row { flex: 1; }
+
+  .btn-add {
+    background: var(--teal);
+    color: #0d0d0d;
+    border: none;
+    border-radius: 6px;
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 12px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    box-shadow: 0 0 14px var(--teal-glow);
+  }
+
+  .btn-add:hover {
+    background: #00ffee;
+    box-shadow: 0 0 22px rgba(0,229,204,0.5);
+    transform: translateY(-1px);
+  }
+
+  /* ─── EMPTY STATE ─── */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-faint);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* ─── ACTIONS ─── */
+  .entry-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .btn-sm {
+    background: none;
+    border: 1px solid #2a2a2a;
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+
+  .btn-sm:hover { border-color: var(--teal); color: var(--teal); }
+
+  .btn-sm.confirm { border-color: rgba(0,255,136,0.3); color: var(--confirmed); }
+  .btn-sm.confirm:hover { background: rgba(0,255,136,0.08); }
+
+  .btn-sm.del:hover { border-color: rgba(255,80,80,0.5); color: #ff5050; }
+
+  /* ─── NOTES SECTION ─── */
+  .notes-box {
+    margin: 0 20px 24px;
+    border: 1px solid #1a1a1a;
+    border-radius: 8px;
+    padding: 16px;
+    background: rgba(0,229,204,0.03);
+  }
+
+  .notes-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: #008f80;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .notes-text {
+    font-size: 13px;
+    color: #00c8b4;
+    line-height: 1.7;
+    border: none;
+    outline: none;
+    background: none;
+    width: 100%;
+    resize: none;
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 50px;
+  }
+
+  /* Hidden when form closed */
+  .hidden { display: none; }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(0,229,204,0.3); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="clock-box">
+    <div class="clock" id="clock">00:00</div>
+  </div>
+  <div>
+    <div class="app-label">FLOW // 407</div>
+  </div>
+  <div class="total-pill">
+    <div class="total-label">Total In</div>
+    <div class="total-amount" id="total-display">$0.00</div>
+  </div>
+</div>
+
+<!-- SUMMARY BAR -->
+<div class="summary-bar">
+  <div class="summary-item">
+    <div class="s-label">Confirmed</div>
+    <div class="s-value confirmed" id="sum-confirmed">$0</div>
+  </div>
+  <div class="summary-item">
+    <div class="s-label">Pending</div>
+    <div class="s-value pending" id="sum-pending">$0</div>
+  </div>
+  <div class="summary-item">
+    <div class="s-label">Received</div>
+    <div class="s-value received" id="sum-received">$0</div>
+  </div>
+</div>
+
+<!-- ADD FORM -->
+<div class="add-section" style="margin-top:24px;">
+  <button class="add-toggle" onclick="toggleForm()">
+    <span class="plus" id="plus-icon">+</span>
+    <span id="toggle-label">Add Incoming Deposit</span>
+  </button>
+  <div class="add-form hidden" id="add-form">
+    <div class="form-row">
+      <div class="form-label">Source / Job / Client</div>
+      <input class="form-input" id="f-source" type="text" placeholder="e.g. Kitchen Remodel – Martinez">
+    </div>
+    <div class="two-col">
+      <div class="form-row">
+        <div class="form-label">Amount ($)</div>
+        <input class="form-input" id="f-amount" type="number" placeholder="0.00" step="0.01" min="0">
+      </div>
+      <div class="form-row">
+        <div class="form-label">Expected Date</div>
+        <input class="form-input" id="f-date" type="date">
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="form-row">
+        <div class="form-label">Status</div>
+        <select class="form-input" id="f-status">
+          <option value="pending">Pending</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="received">Received</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-label">Type</div>
+        <select class="form-input" id="f-type">
+          <option value="deposit">Deposit</option>
+          <option value="final payment">Final Payment</option>
+          <option value="draw">Draw</option>
+          <option value="retainer">Retainer</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-label">Note (optional)</div>
+      <input class="form-input" id="f-note" type="text" placeholder="Any details...">
+    </div>
+    <button class="btn-add" onclick="addEntry()">// LOG DEPOSIT</button>
+  </div>
+</div>
+
+<!-- NOTES BOX -->
+<div class="notes-box">
+  <div class="notes-label">// Quick Notes</div>
+  <textarea class="notes-text" id="notes-area" placeholder="Jot down anything about incoming work..." oninput="saveNotes()"></textarea>
+</div>
+
+<!-- FEED -->
+<div class="feed">
+  <div class="feed-title">// Deposit Feed</div>
+  <div id="feed-container"></div>
+  <div class="empty-state hidden" id="empty-state">No deposits logged yet</div>
+</div>
+
+<script>
+  // ── Clock ──
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2,'0');
+    const m = String(now.getMinutes()).padStart(2,'0');
+    document.getElementById('clock').textContent = `${h}:${m}`;
+  }
+  updateClock();
+  setInterval(updateClock, 10000);
+
+  // ── State ──
+  let entries = JSON.parse(localStorage.getItem('incoming_entries') || '[]');
+  let formOpen = false;
+
+  // ── Toggle form ──
+  function toggleForm() {
+    formOpen = !formOpen;
+    document.getElementById('add-form').classList.toggle('hidden', !formOpen);
+    document.getElementById('plus-icon').textContent = formOpen ? '−' : '+';
+    document.getElementById('toggle-label').textContent = formOpen ? 'Close' : 'Add Incoming Deposit';
+    if (formOpen) document.getElementById('f-source').focus();
+  }
+
+  // ── Add ──
+  function addEntry() {
+    const source = document.getElementById('f-source').value.trim();
+    const amount = parseFloat(document.getElementById('f-amount').value);
+    const date   = document.getElementById('f-date').value;
+    const status = document.getElementById('f-status').value;
+    const type   = document.getElementById('f-type').value;
+    const note   = document.getElementById('f-note').value.trim();
+
+    if (!source || isNaN(amount) || amount <= 0) {
+      document.getElementById('f-source').style.borderColor = '#ff5050';
+      setTimeout(() => document.getElementById('f-source').style.borderColor = '', 1500);
+      return;
+    }
+
+    const entry = { id: Date.now(), source, amount, date, status, type, note };
+    entries.unshift(entry);
+    save();
+    render();
+    // Reset form
+    ['f-source','f-amount','f-date','f-note'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('f-status').value = 'pending';
+    document.getElementById('f-type').value = 'deposit';
+    toggleForm();
+  }
+
+  // ── Delete ──
+  function deleteEntry(id) {
+    entries = entries.filter(e => e.id !== id);
+    save(); render();
+  }
+
+  // ── Mark received ──
+  function markReceived(id) {
+    const e = entries.find(e => e.id === id);
+    if (e) { e.status = 'received'; save(); render(); }
+  }
+
+  // ── Mark confirmed ──
+  function markConfirmed(id) {
+    const e = entries.find(e => e.id === id);
+    if (e) { e.status = 'confirmed'; save(); render(); }
+  }
+
+  // ── Countdown ──
+  function countdown(dateStr) {
+    if (!dateStr) return '';
+    const now  = new Date();
+    const then = new Date(dateStr + 'T00:00:00');
+    const diff = Math.ceil((then - now) / 86400000);
+    if (diff < 0)  return `${Math.abs(diff)}D OVERDUE`;
+    if (diff === 0) return 'TODAY';
+    if (diff === 1) return 'TOMORROW';
+    return `IN ${diff} DAYS`;
+  }
+
+  // ── Render ──
+  function render() {
+    const container = document.getElementById('feed-container');
+    const empty     = document.getElementById('empty-state');
+
+    let confirmed = 0, pending = 0, received = 0;
+    entries.forEach(e => {
+      if (e.status === 'confirmed') confirmed += e.amount;
+      else if (e.status === 'pending') pending += e.amount;
+      else received += e.amount;
+    });
+
+    const total = confirmed + pending;
+    document.getElementById('total-display').textContent = fmt(total);
+    document.getElementById('sum-confirmed').textContent = fmt(confirmed);
+    document.getElementById('sum-pending').textContent   = fmt(pending);
+    document.getElementById('sum-received').textContent  = fmt(received);
+
+    if (!entries.length) {
+      container.innerHTML = '';
+      empty.classList.remove('hidden');
+      return;
+    }
+    empty.classList.add('hidden');
+
+    container.innerHTML = entries.map((e, i) => {
+      const cd = e.status !== 'received' ? countdown(e.date) : '';
+      const cdColor = cd.includes('OVERDUE') ? '#ff5050' : 'var(--teal)';
+      const dateLabel = e.date ? new Date(e.date + 'T00:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }).toUpperCase() : '—';
+
+      const confirmBtn = e.status === 'pending'
+        ? `<button class="btn-sm confirm" onclick="markConfirmed(${e.id})">Confirm</button>`
+        : '';
+      const receiveBtn = e.status !== 'received'
+        ? `<button class="btn-sm" onclick="markReceived(${e.id})">Mark Received</button>`
+        : '';
+
+      return `
+        <div class="entry status-${e.status}" style="animation-delay:${i * 0.07}s">
+          <div class="entry-timeline">
+            <div class="entry-dot"></div>
+            <div class="entry-line"></div>
+          </div>
+          <div class="entry-body">
+            <div class="entry-header">
+              <div class="entry-source">${e.source}</div>
+              <div class="entry-amount">${fmt(e.amount)}</div>
+            </div>
+            <div class="entry-meta">
+              <div class="meta-line"><span>DATE</span>${dateLabel}</div>
+              <div class="meta-line"><span>TYPE</span>${e.type.toUpperCase()}</div>
+              ${e.note ? `<div class="meta-line"><span>NOTE</span>${e.note}</div>` : ''}
+            </div>
+            ${cd ? `<div class="countdown-chip" style="color:${cdColor}">▸ ${cd}</div>` : ''}
+            <div style="display:flex; align-items:center; gap:10px; margin-top:8px; flex-wrap:wrap;">
+              <span class="status-badge ${e.status}">${e.status}</span>
+              <div class="entry-actions">
+                ${confirmBtn}
+                ${receiveBtn}
+                <button class="btn-sm del" onclick="deleteEntry(${e.id})">Remove</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function fmt(n) {
+    return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function save() {
+    localStorage.setItem('incoming_entries', JSON.stringify(entries));
+  }
+
+  // ── Notes ──
+  function saveNotes() {
+    localStorage.setItem('incoming_notes', document.getElementById('notes-area').value);
+  }
+  document.getElementById('notes-area').value = localStorage.getItem('incoming_notes') || '';
+
+  render();
+</script>
+</body>
+</html>
