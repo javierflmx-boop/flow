@@ -2,1104 +2,497 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FLOW // 407</title>
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FLOW</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #000000;
-    --panel: #0a0a0a;
-    --teal: #00f5de;
-    --teal-dim: #00d4bf;
-    --teal-glow: rgba(0,245,222,0.2);
-    --teal-faint: rgba(0,245,222,0.07);
-    --text: #00f5de;
-    --text-dim: #00c8b4;
-    --text-faint: #008f80;
-    --white: #ffffff;
-    --pending: #00f5de;
-    --confirmed: #00ff99;
-    --received: rgba(0,245,222,0.35);
-    --gray-line: #2a2a2a;
-    --gray-accent: #444444;
+    --bg: #000;
+    --teal: #00f0d8;
+    --teal-dim: #00c8b4;
+    --teal-faint: #007a6e;
+    --gold: #FFB800;
+    --green: #00ff99;
+    --red: #ff4444;
+    --border: #1e1e1e;
+    --border2: #2a2a2a;
   }
-
-  * { margin:0; padding:0; box-sizing:border-box; }
-
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body {
-    background: #000000;
-    color: var(--text);
+    background: #000;
+    color: var(--teal);
     font-family: 'Share Tech Mono', monospace;
     min-height: 100vh;
-    overflow-x: hidden;
-    border-left: 3px solid #2a2a2a;
+    padding-bottom: 56px;
+    border-left: 3px solid #1e1e1e;
   }
-
-  body::after {
-    content: '';
-    position: fixed;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 3px;
-    background: linear-gradient(180deg, #555 0%, #2a2a2a 50%, transparent 100%);
-    z-index: 999;
-  }
-
-  /* Subtle scanline texture */
-  body::before {
-    content:'';
-    position: fixed;
-    inset:0;
-    background: repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 2px,
-      rgba(0,0,0,0.08) 2px,
-      rgba(0,0,0,0.08) 4px
-    );
-    pointer-events: none;
-    z-index: 1000;
-  }
-
-  /* ─── HEADER ─── */
   .header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 28px 24px 20px;
-    border-bottom: 1px solid #1e1e1e;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 20px 18px; border-bottom: 1px solid #1e1e1e;
   }
-
-  .clock-box {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
   .clock {
-    font-family: 'Orbitron', monospace;
-    font-size: 26px;
-    font-weight: 900;
-    letter-spacing: 3px;
-    border: 2px solid var(--teal);
-    padding: 6px 14px;
-    border-radius: 8px;
-    box-shadow: 0 0 12px var(--teal-glow), inset 0 0 10px var(--teal-faint);
-    animation: pulse-border 3s ease-in-out infinite;
+    font-family: 'Orbitron', monospace; font-size: 26px; font-weight: 900;
+    letter-spacing: 3px; border: 2px solid var(--teal); padding: 6px 14px; border-radius: 8px;
   }
-
-  @keyframes pulse-border {
-    0%,100% { box-shadow: 0 0 12px var(--teal-glow), inset 0 0 10px var(--teal-faint); }
-    50%      { box-shadow: 0 0 22px rgba(0,229,204,0.35), inset 0 0 16px rgba(0,229,204,0.12); }
-  }
-
-  .app-label {
-    font-family: 'Orbitron', monospace;
-    font-size: 13px;
-    letter-spacing: 4px;
-    color: #00c8b4;
-    text-transform: uppercase;
-  }
-
-  .total-pill {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-  }
-
-  .total-label {
-    font-size: 12px;
-    letter-spacing: 3px;
-    color: #008f80;
-    text-transform: uppercase;
-    margin-bottom: 2px;
-  }
-
-  .total-amount {
-    font-family: 'Orbitron', monospace;
-    font-size: 22px;
-    font-weight: 700;
-    color: #FFB800;
-    text-shadow: 0 0 18px rgba(255,184,0,0.45), 0 0 6px rgba(255,184,0,0.2);
-  }
-
-  /* ─── SUMMARY BAR ─── */
-  .summary-bar {
-    display: flex;
-    gap: 0;
-    border-bottom: 1px solid #1a1a1a;
-  }
-
-  .summary-item {
-    flex: 1;
-    padding: 12px 16px;
-    border-right: 1px solid #1a1a1a;
-    position: relative;
-  }
-  .summary-item:last-child { border-right: none; }
-
-  .s-label {
-    font-size: 11px;
-    letter-spacing: 2px;
-    color: #008f80;
-    text-transform: uppercase;
-    margin-bottom: 4px;
-  }
-
-  .s-value {
-    font-family: 'Orbitron', monospace;
-    font-size: 16px;
-    font-weight: 700;
-  }
-
-  .s-value.confirmed { color: var(--confirmed); }
-  .s-value.pending   { color: var(--teal); }
-  .s-value.received  { color: var(--text-dim); }
-
-  /* ─── MAIN FEED ─── */
-  .feed {
-    padding: 24px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-  }
-
-  .feed-title {
-    font-size: 12px;
-    letter-spacing: 3px;
-    color: #008f80;
-    text-transform: uppercase;
-    margin-bottom: 20px;
-    padding-left: 20px;
-  }
-
-  /* Timeline entry */
-  .entry {
-    display: flex;
-    gap: 0;
-    position: relative;
-    padding-bottom: 28px;
-    animation: fadeIn 0.4s ease forwards;
-    opacity: 0;
-  }
-
-  @keyframes fadeIn {
-    from { opacity:0; transform: translateX(-8px); }
-    to   { opacity:1; transform: translateX(0); }
-  }
-
-  .entry-timeline {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 20px;
-    flex-shrink: 0;
-  }
-
-  .entry-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--teal);
-    box-shadow: 0 0 8px var(--teal-glow);
-    flex-shrink: 0;
-    margin-top: 3px;
-    transition: all 0.2s;
-  }
-
-  .entry.status-received .entry-dot {
-    background: var(--text-dim);
-    box-shadow: none;
-  }
-
-  .entry.status-confirmed .entry-dot {
-    background: var(--confirmed);
-    box-shadow: 0 0 8px rgba(0,255,136,0.4);
-  }
-
-  .entry-line {
-    width: 1px;
-    flex: 1;
-    background: #222222;
-    margin-top: 4px;
-  }
-
-  .entry:last-child .entry-line { display: none; }
-
-  .entry-body {
-    flex: 1;
-    padding-left: 16px;
-  }
-
-  .entry-header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 5px;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .entry-source {
-    font-family: 'Orbitron', monospace;
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    flex: 1;
-  }
-
-  .entry.status-received .entry-source { color: var(--text-dim); }
-  .entry.status-confirmed .entry-source { color: var(--confirmed); }
-
-  .entry-amount {
-    font-family: 'Orbitron', monospace;
-    font-size: 16px;
-    font-weight: 900;
-    color: #FFB800;
-    white-space: nowrap;
-    text-shadow: 0 0 12px rgba(255,184,0,0.35);
-  }
-
-  .entry.status-received .entry-amount { color: var(--text-dim); text-shadow: none; }
-  .entry.status-confirmed .entry-amount { color: #FFB800; text-shadow: 0 0 12px rgba(255,184,0,0.35); }
-
-  .entry-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .meta-line {
-    font-size: 13px;
-    color: #00c8b4;
-    letter-spacing: 0.5px;
-  }
-
-  .meta-line span {
-    color: #008f80;
-    margin-right: 6px;
-    letter-spacing: 1px;
-    font-size: 11px;
-    text-transform: uppercase;
-  }
-
-  .status-badge {
-    display: inline-block;
-    font-size: 9px;
-    letter-spacing: 2px;
-    padding: 2px 7px;
-    border-radius: 3px;
-    text-transform: uppercase;
-    margin-top: 6px;
-    border: 1px solid;
-  }
-
-  .status-badge.pending  { color: var(--teal); border-color: rgba(0,229,204,0.4); background: rgba(0,229,204,0.06); }
-  .status-badge.confirmed { color: var(--confirmed); border-color: rgba(0,255,136,0.4); background: rgba(0,255,136,0.06); }
-  .status-badge.received  { color: var(--text-faint); border-color: rgba(0,229,204,0.15); background: transparent; }
-
-  /* Countdown chip */
-  .countdown-chip {
-    font-size: 10px;
-    color: var(--teal);
-    letter-spacing: 1px;
-    margin-top: 4px;
-    opacity: 0.8;
-  }
-
-  /* ─── ADD FORM ─── */
-  .add-section {
-    margin: 0 20px 24px;
-    border: 1px solid #1e1e1e;
-    border-radius: 10px;
-    overflow: hidden;
-    background: rgba(255,255,255,0.02);
-  }
-
-  .add-toggle {
-    width: 100%;
-    background: none;
-    border: none;
-    color: var(--teal);
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    padding: 14px 20px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    transition: background 0.2s;
-  }
-
-  .add-toggle:hover { background: rgba(0,229,204,0.08); }
-
-  .add-toggle .plus {
-    font-family: 'Orbitron', monospace;
-    font-size: 18px;
-    line-height: 1;
-    color: var(--teal);
-  }
-
-  .add-form {
-    padding: 0 20px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .form-row {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .form-label {
-    font-size: 11px;
-    letter-spacing: 2px;
-    color: #008f80;
-    text-transform: uppercase;
-  }
-
-  .form-input {
-    background: rgba(0,0,0,0.4);
-    border: 1px solid #2a2a2a;
-    border-radius: 6px;
-    color: var(--teal);
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 13px;
-    padding: 10px 12px;
-    outline: none;
-    width: 100%;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-
-  .form-input::placeholder { color: var(--text-faint); }
-  .form-input:focus {
-    border-color: var(--teal);
-    box-shadow: 0 0 10px var(--teal-glow);
-  }
-
-  .form-input option { background: #0d0d0d; }
-
-  .two-col { display: flex; gap: 12px; }
-  .two-col .form-row { flex: 1; }
-
-  .btn-add {
-    background: var(--teal);
-    color: #0d0d0d;
-    border: none;
-    border-radius: 6px;
-    font-family: 'Orbitron', monospace;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    padding: 12px;
-    cursor: pointer;
-    text-transform: uppercase;
-    transition: all 0.2s;
-    box-shadow: 0 0 14px var(--teal-glow);
-  }
-
-  .btn-add:hover {
-    background: #00ffee;
-    box-shadow: 0 0 22px rgba(0,229,204,0.5);
-    transform: translateY(-1px);
-  }
-
-  /* ─── EMPTY STATE ─── */
-  .empty-state {
-    text-align: center;
-    padding: 40px 20px;
-    color: var(--text-faint);
-    font-size: 11px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-  }
-
-  /* ─── ACTIONS ─── */
-  .entry-actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 8px;
-  }
-
-  .btn-sm {
-    background: none;
-    border: 1px solid #2a2a2a;
-    color: var(--text-dim);
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 9px;
-    letter-spacing: 1.5px;
-    padding: 4px 10px;
-    border-radius: 4px;
-    cursor: pointer;
-    text-transform: uppercase;
-    transition: all 0.2s;
-  }
-
-  .btn-sm:hover { border-color: var(--teal); color: var(--teal); }
-
-  .btn-sm.confirm { border-color: rgba(0,255,136,0.3); color: var(--confirmed); }
-  .btn-sm.confirm:hover { background: rgba(0,255,136,0.08); }
-
-  .btn-sm.del:hover { border-color: rgba(255,80,80,0.5); color: #ff5050; }
-
-  /* ─── NOTES SECTION ─── */
-  .notes-box {
-    margin: 0 20px 24px;
-    border: 1px solid #1a1a1a;
-    border-radius: 8px;
-    padding: 16px;
-    background: rgba(0,229,204,0.03);
-  }
-
-  .notes-label {
-    font-size: 11px;
-    letter-spacing: 3px;
-    color: #008f80;
-    text-transform: uppercase;
-    margin-bottom: 8px;
-  }
-
-  .notes-text {
-    font-size: 13px;
-    color: #00c8b4;
-    line-height: 1.7;
-    border: none;
-    outline: none;
-    background: none;
-    width: 100%;
-    resize: none;
-    font-family: 'Share Tech Mono', monospace;
-    min-height: 50px;
-  }
-
-  /* Hidden when form closed */
-  .hidden { display: none; }
-
-  /* ─── EDIT MODAL ─── */
-  .modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.88);
-    z-index: 2000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-
-  .modal-box {
-    background: #0a0a0a;
-    border: 1px solid #2a2a2a;
-    border-radius: 12px;
-    width: 100%;
-    max-width: 420px;
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .modal-title {
-    font-family: 'Orbitron', monospace;
-    font-size: 13px;
-    letter-spacing: 3px;
-    color: #00f5de;
-    text-transform: uppercase;
-    margin-bottom: 4px;
-  }
-
-  .modal-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 4px;
-  }
-
-  .btn-save {
-    flex: 1;
-    background: #FFB800;
-    color: #000;
-    border: none;
-    border-radius: 6px;
-    font-family: 'Orbitron', monospace;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    padding: 12px;
-    cursor: pointer;
-    text-transform: uppercase;
-  }
-
-  .btn-cancel {
-    background: none;
-    border: 1px solid #2a2a2a;
-    color: #008f80;
-    border-radius: 6px;
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 2px;
-    padding: 12px 18px;
-    cursor: pointer;
-    text-transform: uppercase;
-  }
-
-  /* ─── TABS ─── */
-  .tabs {
-    display: flex;
-    border-bottom: 1px solid #1a1a1a;
-  }
-
+  .top-total { font-family: 'Orbitron', monospace; font-size: 36px; font-weight: 900; color: var(--gold); }
+  .summary { display: flex; border-bottom: 1px solid #1e1e1e; }
+  .sum-item { flex: 1; padding: 12px 14px; border-right: 1px solid #1e1e1e; }
+  .sum-item:last-child { border-right: none; }
+  .sum-label { font-size: 10px; letter-spacing: 2px; color: var(--teal-faint); text-transform: uppercase; margin-bottom: 4px; }
+  .sum-value { font-family: 'Orbitron', monospace; font-size: 15px; font-weight: 700; }
+  .sum-value.confirmed { color: var(--green); }
+  .sum-value.pending { color: var(--teal); }
+  .sum-value.received { color: var(--teal-faint); }
+  .tabs { display: flex; border-bottom: 1px solid #1e1e1e; }
   .tab {
-    flex: 1;
-    padding: 14px 0;
-    text-align: center;
-    font-family: 'Orbitron', monospace;
-    font-size: 12px;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    cursor: pointer;
-    border: none;
-    background: none;
-    transition: all 0.2s;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
+    flex: 1; padding: 14px 0; text-align: center;
+    font-family: 'Orbitron', monospace; font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+    cursor: pointer; border: none; background: none;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.2s;
   }
-
-  .tab.flow-tab        { color: #008f80; }
-  .tab.flow-tab.active { color: #00f5de; border-bottom-color: #00f5de; }
-
-  .tab.history-tab        { color: #7a6000; }
-  .tab.history-tab.active { color: #FFB800; border-bottom-color: #FFB800; }
-
-  /* ─── HISTORY ─── */
-  .history-section { padding: 24px 20px; }
-
-  .month-group { margin-bottom: 32px; }
-
-  .month-label {
-    font-family: 'Orbitron', monospace;
-    font-size: 11px;
-    letter-spacing: 3px;
-    color: #FFB800;
-    text-transform: uppercase;
-    margin-bottom: 14px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid #1a1a1a;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  .tab.flow-tab { color: var(--teal-faint); }
+  .tab.flow-tab.active { color: var(--teal); border-bottom-color: var(--teal); }
+  .tab.hist-tab { color: #6b5200; }
+  .tab.hist-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .add-wrap { margin: 20px 16px 0; border: 1px solid #2a2a2a; border-radius: 10px; overflow: hidden; }
+  .add-toggle {
+    width: 100%; background: none; border: none; color: var(--teal);
+    font-family: 'Share Tech Mono', monospace; font-size: 12px; letter-spacing: 3px;
+    text-transform: uppercase; padding: 14px 20px; cursor: pointer;
+    display: flex; align-items: center; gap: 10px; text-align: left;
   }
-
-  .month-total {
-    font-size: 13px;
-    color: #FFB800;
-    opacity: 0.8;
+  .plus { font-size: 20px; font-family: 'Orbitron', monospace; }
+  .add-form { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .form-row { display: flex; flex-direction: column; gap: 5px; }
+  .form-label { font-size: 10px; letter-spacing: 2px; color: var(--teal-faint); text-transform: uppercase; }
+  .form-input {
+    background: rgba(0,0,0,0.5); border: 1px solid #2a2a2a; border-radius: 6px;
+    color: var(--teal); font-family: 'Share Tech Mono', monospace; font-size: 16px;
+    padding: 10px 12px; outline: none; width: 100%; -webkit-appearance: none;
   }
-
-  .history-entry {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    padding: 12px 0;
-    border-bottom: 1px solid #111;
-    gap: 12px;
+  .form-input:focus { border-color: var(--teal); }
+  .form-input option { background: #000; }
+  .two-col { display: flex; gap: 10px; }
+  .two-col .form-row { flex: 1; }
+  .btn-add {
+    background: var(--gold); color: #000; border: none; border-radius: 6px;
+    font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700;
+    letter-spacing: 2px; padding: 13px; cursor: pointer; text-transform: uppercase; margin-top: 4px;
   }
-
-  .history-entry:last-child { border-bottom: none; }
-
-  .h-source {
-    font-size: 13px;
-    color: #00c8b4;
-    flex: 1;
+  .notes-wrap { margin: 16px 16px 0; border: 1px solid #1e1e1e; border-radius: 8px; padding: 14px; }
+  .notes-label { font-size: 10px; letter-spacing: 2px; color: var(--teal-faint); text-transform: uppercase; margin-bottom: 8px; }
+  .notes-text {
+    font-size: 16px; color: var(--teal-dim); line-height: 1.6;
+    border: none; outline: none; background: none; width: 100%; resize: none;
+    font-family: 'Share Tech Mono', monospace; min-height: 48px;
   }
-
-  .h-meta {
-    font-size: 11px;
-    color: #008f80;
-    margin-top: 3px;
+  .notes-text::placeholder { color: var(--teal-faint); }
+  .feed { padding: 20px 16px; }
+  .feed-title { font-size: 10px; letter-spacing: 3px; color: var(--teal-faint); text-transform: uppercase; margin-bottom: 18px; }
+  .empty-msg { text-align: center; padding: 40px 0; font-size: 11px; letter-spacing: 2px; color: var(--teal-faint); text-transform: uppercase; }
+  .entry { display: flex; padding-bottom: 26px; }
+  .e-timeline { display: flex; flex-direction: column; align-items: center; width: 18px; flex-shrink: 0; }
+  .e-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); margin-top: 4px; flex-shrink: 0; }
+  .entry.confirmed .e-dot { background: var(--green); }
+  .e-line { width: 1px; flex: 1; background: #1e1e1e; margin-top: 4px; }
+  .entry:last-child .e-line { display: none; }
+  .e-body { flex: 1; padding-left: 14px; }
+  .e-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+  .e-source { font-family: 'Orbitron', monospace; font-size: 14px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; flex: 1; }
+  .entry.confirmed .e-source { color: var(--green); }
+  .e-amount { font-family: 'Orbitron', monospace; font-size: 16px; font-weight: 900; color: var(--gold); white-space: nowrap; }
+  .e-meta { display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; }
+  .meta-row { font-size: 12px; color: var(--teal-dim); }
+  .meta-row span { color: var(--teal-faint); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; margin-right: 6px; }
+  .countdown { font-size: 11px; color: var(--teal); letter-spacing: 1px; margin-bottom: 8px; }
+  .countdown.overdue { color: var(--red); }
+  .e-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge { font-size: 9px; letter-spacing: 2px; padding: 3px 8px; border-radius: 3px; text-transform: uppercase; border: 1px solid; }
+  .badge.pending { color: var(--teal); border-color: rgba(0,240,216,0.3); }
+  .badge.confirmed { color: var(--green); border-color: rgba(0,255,153,0.3); }
+  .e-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn-sm {
+    background: none; border: 1px solid #2a2a2a; color: var(--teal-faint);
+    font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 1px;
+    padding: 4px 10px; border-radius: 4px; cursor: pointer; text-transform: uppercase;
   }
-
-  .h-amount {
-    font-family: 'Orbitron', monospace;
-    font-size: 14px;
-    font-weight: 700;
-    color: #FFB800;
-    white-space: nowrap;
+  .btn-sm.ok { color: var(--green); border-color: rgba(0,255,153,0.25); }
+  .hist-section { padding: 20px 16px; }
+  .month-block { margin-bottom: 28px; }
+  .month-head {
+    font-family: 'Orbitron', monospace; font-size: 11px; letter-spacing: 3px;
+    color: var(--gold); text-transform: uppercase; padding-bottom: 8px;
+    border-bottom: 1px solid #1e1e1e; margin-bottom: 12px;
+    display: flex; justify-content: space-between;
   }
-
-  .history-empty {
-    text-align: center;
-    padding: 40px 20px;
-    color: #008f80;
-    font-size: 11px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
+  .hist-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #0d0d0d; gap: 10px; }
+  .hist-row:last-child { border-bottom: none; }
+  .hist-source { font-size: 13px; color: var(--teal-dim); }
+  .hist-meta { font-size: 11px; color: var(--teal-faint); margin-top: 2px; }
+  .hist-amount { font-family: 'Orbitron', monospace; font-size: 13px; color: var(--gold); white-space: nowrap; opacity: 0.8; }
+  .hist-empty { text-align: center; padding: 40px 0; font-size: 11px; letter-spacing: 2px; color: var(--teal-faint); text-transform: uppercase; }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 999;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
   }
-
-  /* ─── BOTTOM TICKER ─── */
-  .bottom-ticker {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: #000;
-    border-top: 1px solid #1e1e1e;
-    padding: 10px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    z-index: 500;
+  .modal-box {
+    background: #0a0a0a; border: 1px solid #2a2a2a; border-radius: 12px;
+    width: 100%; max-width: 400px; padding: 22px; display: flex; flex-direction: column; gap: 14px;
   }
-
-  .ticker-label {
-    font-size: 10px;
-    letter-spacing: 2.5px;
-    color: #008f80;
-    text-transform: uppercase;
+  .modal-title { font-family: 'Orbitron', monospace; font-size: 12px; letter-spacing: 3px; color: var(--teal); text-transform: uppercase; }
+  .modal-btns { display: flex; gap: 10px; margin-top: 4px; }
+  .btn-save { flex: 1; background: var(--gold); color: #000; border: none; border-radius: 6px; font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700; letter-spacing: 2px; padding: 12px; cursor: pointer; text-transform: uppercase; }
+  .btn-cancel { background: none; border: 1px solid #2a2a2a; color: var(--teal-faint); border-radius: 6px; font-family: 'Share Tech Mono', monospace; font-size: 11px; padding: 12px 16px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; }
+  .ticker {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #000; border-top: 1px solid #1e1e1e;
+    padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; z-index: 100;
   }
-
-  .ticker-amount {
-    font-family: 'Orbitron', monospace;
-    font-size: 13px;
-    font-weight: 700;
-    color: #FFB800;
-    opacity: 0.65;
-    letter-spacing: 1px;
-  }
-
-  /* push content above ticker */
-  body { padding-bottom: 52px; }
-
-  /* ─── Scrollbar ─── */
-  ::-webkit-scrollbar { width: 4px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: rgba(0,229,204,0.3); border-radius: 2px; }
+  .ticker-label { font-size: 10px; letter-spacing: 2px; color: var(--teal-faint); text-transform: uppercase; }
+  .ticker-val { font-family: 'Orbitron', monospace; font-size: 13px; color: var(--gold); opacity: 0.65; }
+  .hidden { display: none !important; }
 </style>
 </head>
 <body>
 
-<!-- HEADER -->
 <div class="header">
-  <div class="clock-box">
-    <div class="clock" id="clock">00:00</div>
+  <div class="clock" id="clock">00:00</div>
+  <div class="top-total" id="top-total">$0.00</div>
+</div>
+
+<div class="summary">
+  <div class="sum-item">
+    <div class="sum-label">Confirmed</div>
+    <div class="sum-value confirmed" id="s-confirmed">$0</div>
   </div>
-  <div class="total-pill">
-    <div class="total-amount" id="total-display">$0.00</div>
+  <div class="sum-item">
+    <div class="sum-label">Pending</div>
+    <div class="sum-value pending" id="s-pending">$0</div>
+  </div>
+  <div class="sum-item">
+    <div class="sum-label">Received</div>
+    <div class="sum-value received" id="s-received">$0</div>
   </div>
 </div>
 
-<!-- SUMMARY BAR -->
-<div class="summary-bar">
-  <div class="summary-item">
-    <div class="s-label">Confirmed</div>
-    <div class="s-value confirmed" id="sum-confirmed">$0</div>
-  </div>
-  <div class="summary-item">
-    <div class="s-label">Pending</div>
-    <div class="s-value pending" id="sum-pending">$0</div>
-  </div>
-  <div class="summary-item">
-    <div class="s-label">Received</div>
-    <div class="s-value received" id="sum-received">$0</div>
-  </div>
-</div>
-
-<!-- TABS -->
 <div class="tabs">
-  <button class="tab flow-tab active" id="tab-flow" onclick="switchTab('flow')">// Flow</button>
-  <button class="tab history-tab" id="tab-history" onclick="switchTab('history')">// History</button>
+  <button class="tab flow-tab active" id="tab-flow" onclick="switchTab('flow')">// FLOW</button>
+  <button class="tab hist-tab" id="tab-hist" onclick="switchTab('hist')">// HISTORY</button>
 </div>
 
-<!-- FLOW PANEL -->
 <div id="panel-flow">
-
-<!-- ADD FORM -->
-<div class="add-section" style="margin-top:24px;">
-  <button class="add-toggle" onclick="toggleForm()">
-    <span class="plus" id="plus-icon">+</span>
-    <span id="toggle-label">Add Incoming Deposit</span>
-  </button>
-  <div class="add-form hidden" id="add-form">
-    <div class="form-row">
-      <div class="form-label">Source / Job / Client</div>
-      <input class="form-input" id="f-source" type="text" placeholder="e.g. Kitchen Remodel – Martinez">
-    </div>
-    <div class="two-col">
+  <div class="add-wrap">
+    <button class="add-toggle" onclick="toggleForm()">
+      <span class="plus" id="plus-icon">+</span>
+      <span id="toggle-label">ADD INCOMING DEPOSIT</span>
+    </button>
+    <div class="add-form hidden" id="add-form">
       <div class="form-row">
-        <div class="form-label">Amount ($)</div>
-        <input class="form-input" id="f-amount" type="number" placeholder="0.00" step="0.01" min="0">
+        <div class="form-label">Source / Job / Client</div>
+        <input class="form-input" id="f-source" type="text" placeholder="e.g. Kitchen Remodel">
       </div>
-      <div class="form-row">
-        <div class="form-label">Expected Date</div>
-        <input class="form-input" id="f-date" type="date">
-      </div>
-    </div>
-    <div class="two-col">
-      <div class="form-row">
-        <div class="form-label">Status</div>
-        <select class="form-input" id="f-status">
-          <option value="pending">Pending</option>
-          <option value="confirmed">Confirmed</option>
-          <option value="received">Received</option>
-        </select>
-      </div>
-      <div class="form-row">
-        <div class="form-label">Type</div>
-        <select class="form-input" id="f-type">
-          <option value="deposit">Deposit</option>
-          <option value="final payment">Final Payment</option>
-          <option value="draw">Draw</option>
-          <option value="retainer">Retainer</option>
-          <option value="other">Other</option>
-        </select>
-      </div>
-    </div>
-    <div class="form-row">
-      <div class="form-label">Note (optional)</div>
-      <input class="form-input" id="f-note" type="text" placeholder="Any details...">
-    </div>
-    <button class="btn-add" onclick="addEntry()">// LOG DEPOSIT</button>
-  </div>
-</div>
-
-<!-- NOTES BOX -->
-<div class="notes-box">
-  <div class="notes-label">// Quick Notes</div>
-  <textarea class="notes-text" id="notes-area" placeholder="Jot down anything about incoming work..." oninput="saveNotes()"></textarea>
-</div>
-
-<!-- FEED -->
-<div class="feed">
-  <div class="feed-title">// Deposit Feed</div>
-  <div id="feed-container"></div>
-  <div class="empty-state hidden" id="empty-state">No deposits logged yet</div>
-</div>
-
-</div><!-- end panel-flow -->
-
-<!-- HISTORY PANEL -->
-<div id="panel-history" class="hidden">
-  <div class="history-section">
-    <div id="history-container"></div>
-    <div class="history-empty hidden" id="history-empty">No history yet — received payments will appear here by month</div>
-  </div>
-</div>
-
-<script>
-  // ── Tabs ──
-  let activeTab = 'flow';
-  function switchTab(tab) {
-    activeTab = tab;
-    document.getElementById('panel-flow').classList.toggle('hidden', tab !== 'flow');
-    document.getElementById('panel-history').classList.toggle('hidden', tab !== 'history');
-    document.getElementById('tab-flow').classList.toggle('active', tab === 'flow');
-    document.getElementById('tab-history').classList.toggle('active', tab === 'history');
-    if (tab === 'history') renderHistory();
-  }
-
-  // ── History Render ──
-  function renderHistory() {
-    const received = entries.filter(e => e.status === 'received');
-    const container = document.getElementById('history-container');
-    const empty     = document.getElementById('history-empty');
-
-    if (!received.length) {
-      container.innerHTML = '';
-      empty.classList.remove('hidden');
-      return;
-    }
-    empty.classList.add('hidden');
-
-    // Group by month
-    const groups = {};
-    received.forEach(e => {
-      const d = e.date ? new Date(e.date + 'T00:00:00') : new Date(e.id);
-      const key = d.toLocaleDateString('en-US', { month:'long', year:'numeric' }).toUpperCase();
-      if (!groups[key]) groups[key] = [];
-      groups[key].push(e);
-    });
-
-    container.innerHTML = Object.entries(groups).map(([month, items]) => {
-      const total = items.reduce((s, e) => s + e.amount, 0);
-      const rows = items.map(e => {
-        const dateLabel = e.date
-          ? new Date(e.date + 'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase()
-          : '—';
-        return `
-          <div class="history-entry">
-            <div>
-              <div class="h-source">${e.source}</div>
-              <div class="h-meta">${dateLabel} · ${e.type.toUpperCase()}</div>
-            </div>
-            <div class="h-amount">${fmt(e.amount)}</div>
-          </div>`;
-      }).join('');
-
-      return `
-        <div class="month-group">
-          <div class="month-label">
-            <span>${month}</span>
-            <span class="month-total">${fmt(total)}</span>
-          </div>
-          ${rows}
-        </div>`;
-    }).join('');
-  }
-
-  // ── Clock ──
-  function updateClock() {
-    const now = new Date();
-    const h = String(now.getHours()).padStart(2,'0');
-    const m = String(now.getMinutes()).padStart(2,'0');
-    document.getElementById('clock').textContent = `${h}:${m}`;
-  }
-  updateClock();
-  setInterval(updateClock, 10000);
-
-  // ── State ──
-  let entries = JSON.parse(localStorage.getItem('incoming_entries') || '[]');
-  let formOpen = false;
-
-  // ── Toggle form ──
-  function toggleForm() {
-    formOpen = !formOpen;
-    document.getElementById('add-form').classList.toggle('hidden', !formOpen);
-    document.getElementById('plus-icon').textContent = formOpen ? '−' : '+';
-    document.getElementById('toggle-label').textContent = formOpen ? 'Close' : 'Add Incoming Deposit';
-    if (formOpen) document.getElementById('f-source').focus();
-  }
-
-  // ── Add ──
-  function addEntry() {
-    const source = document.getElementById('f-source').value.trim();
-    const amount = parseFloat(document.getElementById('f-amount').value);
-    const date   = document.getElementById('f-date').value;
-    const status = document.getElementById('f-status').value;
-    const type   = document.getElementById('f-type').value;
-    const note   = document.getElementById('f-note').value.trim();
-
-    if (!source || isNaN(amount) || amount <= 0) {
-      document.getElementById('f-source').style.borderColor = '#ff5050';
-      setTimeout(() => document.getElementById('f-source').style.borderColor = '', 1500);
-      return;
-    }
-
-    const entry = { id: Date.now(), source, amount, date, status, type, note };
-    entries.unshift(entry);
-    save();
-    render();
-    // Reset form
-    ['f-source','f-amount','f-date','f-note'].forEach(id => document.getElementById(id).value = '');
-    document.getElementById('f-status').value = 'pending';
-    document.getElementById('f-type').value = 'deposit';
-    toggleForm();
-  }
-
-  // ── Delete ──
-  function deleteEntry(id) {
-    entries = entries.filter(e => e.id !== id);
-    save(); render();
-  }
-
-  // ── Mark received ──
-  function markReceived(id) {
-    const e = entries.find(e => e.id === id);
-    if (e) {
-      e.status = 'received';
-      if (!e.date) e.date = new Date().toISOString().split('T')[0];
-      save(); render();
-    }
-  }
-
-  // ── Mark confirmed ──
-  function markConfirmed(id) {
-    const e = entries.find(e => e.id === id);
-    if (e) { e.status = 'confirmed'; save(); render(); }
-  }
-
-  // ── Countdown ──
-  function countdown(dateStr) {
-    if (!dateStr) return '';
-    const now  = new Date();
-    const then = new Date(dateStr + 'T00:00:00');
-    const diff = Math.ceil((then - now) / 86400000);
-    if (diff < 0)  return `${Math.abs(diff)}D OVERDUE`;
-    if (diff === 0) return 'TODAY';
-    if (diff === 1) return 'TOMORROW';
-    return `IN ${diff} DAYS`;
-  }
-
-  // ── Render ──
-  function render() {
-    const container = document.getElementById('feed-container');
-    const empty     = document.getElementById('empty-state');
-
-    let confirmed = 0, pending = 0, received = 0;
-    entries.forEach(e => {
-      if (e.status === 'confirmed') confirmed += e.amount;
-      else if (e.status === 'pending') pending += e.amount;
-      else received += e.amount;
-    });
-
-    const total = confirmed + pending;
-    document.getElementById('total-display').textContent = fmt(confirmed);
-    document.getElementById('ticker-total').textContent = fmt(total);
-    document.getElementById('sum-confirmed').textContent = fmt(confirmed);
-    document.getElementById('sum-pending').textContent   = fmt(pending);
-    document.getElementById('sum-received').textContent  = fmt(received);
-
-    if (!entries.length) {
-      container.innerHTML = '';
-      empty.classList.remove('hidden');
-      return;
-    }
-    empty.classList.add('hidden');
-
-    const active = entries.filter(e => e.status !== 'received');
-
-    if (!active.length) {
-      container.innerHTML = '';
-      empty.classList.remove('hidden');
-      return;
-    }
-
-    container.innerHTML = active.map((e, i) => {
-      const cd = e.status !== 'received' ? countdown(e.date) : '';
-      const cdColor = cd.includes('OVERDUE') ? '#ff5050' : 'var(--teal)';
-      const dateLabel = e.date ? new Date(e.date + 'T00:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }).toUpperCase() : '—';
-
-      const confirmBtn = e.status === 'pending'
-        ? `<button class="btn-sm confirm" onclick="markConfirmed(${e.id})">Confirm</button>`
-        : '';
-      const receiveBtn = e.status !== 'received'
-        ? `<button class="btn-sm" onclick="markReceived(${e.id})">Mark Received</button>`
-        : '';
-
-      return `
-        <div class="entry status-${e.status}" style="animation-delay:${i * 0.07}s">
-          <div class="entry-timeline">
-            <div class="entry-dot"></div>
-            <div class="entry-line"></div>
-          </div>
-          <div class="entry-body">
-            <div class="entry-header">
-              <div class="entry-source">${e.source}</div>
-              <div class="entry-amount">${fmt(e.amount)}</div>
-            </div>
-            <div class="entry-meta">
-              <div class="meta-line"><span>DATE</span>${dateLabel}</div>
-              <div class="meta-line"><span>TYPE</span>${e.type.toUpperCase()}</div>
-              ${e.note ? `<div class="meta-line"><span>NOTE</span>${e.note}</div>` : ''}
-            </div>
-            ${cd ? `<div class="countdown-chip" style="color:${cdColor}">▸ ${cd}</div>` : ''}
-            <div style="display:flex; align-items:center; gap:10px; margin-top:8px; flex-wrap:wrap;">
-              <span class="status-badge ${e.status}">${e.status}</span>
-              <div class="entry-actions">
-                ${confirmBtn}
-                ${receiveBtn}
-                <button class="btn-sm" onclick="openEdit(${e.id})">Edit</button>
-                <button class="btn-sm del" onclick="deleteEntry(${e.id})">Remove</button>
-              </div>
-            </div>
-          </div>
-        </div>`;
-    }).join('');
-  }
-
-  function fmt(n) {
-    return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  }
-
-  function save() {
-    localStorage.setItem('incoming_entries', JSON.stringify(entries));
-  }
-
-  // ── Edit ──
-  function openEdit(id) {
-    const e = entries.find(e => e.id === id);
-    if (!e) return;
-
-    // Remove existing modal if any
-    const existing = document.getElementById('edit-modal');
-    if (existing) existing.remove();
-
-    const modal = document.createElement('div');
-    modal.className = 'modal-overlay';
-    modal.id = 'edit-modal';
-    modal.innerHTML = `
-      <div class="modal-box">
-        <div class="modal-title">// Edit Deposit</div>
-        <div class="form-row">
-          <div class="form-label">Source / Job</div>
-          <input class="form-input" id="e-source" value="${e.source}">
-        </div>
+      <div class="two-col">
         <div class="form-row">
           <div class="form-label">Amount ($)</div>
-          <input class="form-input" id="e-amount" type="number" value="${e.amount}" step="0.01" min="0">
+          <input class="form-input" id="f-amount" type="number" placeholder="0.00" step="0.01" min="0" inputmode="decimal">
         </div>
         <div class="form-row">
           <div class="form-label">Expected Date</div>
-          <input class="form-input" id="e-date" type="date" value="${e.date || ''}">
+          <input class="form-input" id="f-date" type="date">
         </div>
+      </div>
+      <div class="two-col">
         <div class="form-row">
           <div class="form-label">Status</div>
-          <select class="form-input" id="e-status">
-            <option value="pending"  ${e.status==='pending'  ? 'selected':''}>Pending</option>
-            <option value="confirmed"${e.status==='confirmed'? 'selected':''}>Confirmed</option>
-            <option value="received" ${e.status==='received' ? 'selected':''}>Received</option>
+          <select class="form-input" id="f-status">
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
           </select>
         </div>
         <div class="form-row">
-          <div class="form-label">Note</div>
-          <input class="form-input" id="e-note" value="${e.note || ''}">
+          <div class="form-label">Type</div>
+          <select class="form-input" id="f-type">
+            <option value="Deposit">Deposit</option>
+            <option value="Final Payment">Final Payment</option>
+            <option value="Draw">Draw</option>
+            <option value="Retainer">Retainer</option>
+            <option value="Other">Other</option>
+          </select>
         </div>
-        <div class="modal-actions">
-          <button class="btn-cancel" onclick="closeEdit()">Cancel</button>
-          <button class="btn-save" onclick="saveEdit(${id})">// Save</button>
-        </div>
-      </div>`;
-    document.body.appendChild(modal);
-    modal.addEventListener('click', function(ev){ if(ev.target===modal) closeEdit(); });
-  }
+      </div>
+      <div class="form-row">
+        <div class="form-label">Note (optional)</div>
+        <input class="form-input" id="f-note" type="text" placeholder="Any details...">
+      </div>
+      <button class="btn-add" onclick="addEntry()">// LOG DEPOSIT</button>
+    </div>
+  </div>
 
-  function closeEdit() {
-    const modal = document.getElementById('edit-modal');
-    if (modal) modal.remove();
-  }
+  <div class="notes-wrap">
+    <div class="notes-label">// Quick Notes</div>
+    <textarea class="notes-text" id="notes-area" placeholder="Jot down anything about incoming work..." oninput="saveNotes()"></textarea>
+  </div>
 
-  function saveEdit(id) {
-    const e = entries.find(e => e.id === id);
-    if (!e) return;
-    const newAmount = parseFloat(document.getElementById('e-amount').value);
-    if (isNaN(newAmount) || newAmount <= 0) return;
-    e.source = document.getElementById('e-source').value.trim() || e.source;
-    e.amount = newAmount;
-    e.date   = document.getElementById('e-date').value;
-    e.status = document.getElementById('e-status').value;
-    e.note   = document.getElementById('e-note').value.trim();
-    save();
-    render();
-    closeEdit();
-  }
-
-  // ── Notes ──
-  function saveNotes() {
-    localStorage.setItem('incoming_notes', document.getElementById('notes-area').value);
-  }
-  document.getElementById('notes-area').value = localStorage.getItem('incoming_notes') || '';
-
-  render();
-</script>
-<!-- BOTTOM TICKER -->
-<div class="bottom-ticker">
-  <div class="ticker-label">// Full Pipeline</div>
-  <div class="ticker-amount" id="ticker-total">$0.00</div>
+  <div class="feed">
+    <div class="feed-title">// Deposit Feed</div>
+    <div id="feed-container"></div>
+    <div class="empty-msg hidden" id="feed-empty">NO DEPOSITS LOGGED YET</div>
+  </div>
 </div>
 
+<div id="panel-hist" class="hidden">
+  <div class="hist-section">
+    <div id="hist-container"></div>
+    <div class="hist-empty hidden" id="hist-empty">NO HISTORY YET</div>
+  </div>
+</div>
+
+<div class="ticker">
+  <div class="ticker-label">// Full Pipeline</div>
+  <div class="ticker-val" id="ticker">$0.00</div>
+</div>
+
+<script>
+var entries = [];
+var formOpen = false;
+
+function sGet(k) {
+  try { return localStorage.getItem(k) || ''; } catch(x) { return ''; }
+}
+function sSet(k, v) {
+  try { localStorage.setItem(k, v); } catch(x) {}
+}
+
+function load() {
+  var raw = sGet('flow_entries');
+  if (raw) { try { entries = JSON.parse(raw); } catch(x) { entries = []; } }
+  var notes = sGet('flow_notes');
+  if (notes) document.getElementById('notes-area').value = notes;
+}
+
+function save() { sSet('flow_entries', JSON.stringify(entries)); }
+
+function saveNotes() { sSet('flow_notes', document.getElementById('notes-area').value); }
+
+function tick() {
+  var d = new Date();
+  var h = ('0' + d.getHours()).slice(-2);
+  var m = ('0' + d.getMinutes()).slice(-2);
+  document.getElementById('clock').textContent = h + ':' + m;
+}
+
+function fmt(n) {
+  return '$' + Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function countdown(ds) {
+  if (!ds) return '';
+  var diff = Math.ceil((new Date(ds + 'T00:00:00') - new Date()) / 86400000);
+  if (diff < 0) return 'OVERDUE ' + Math.abs(diff) + 'D';
+  if (diff === 0) return 'TODAY';
+  if (diff === 1) return 'TOMORROW';
+  return 'IN ' + diff + ' DAYS';
+}
+
+function switchTab(t) {
+  var flow = t === 'flow';
+  document.getElementById('panel-flow').classList.toggle('hidden', !flow);
+  document.getElementById('panel-hist').classList.toggle('hidden', flow);
+  document.getElementById('tab-flow').classList.toggle('active', flow);
+  document.getElementById('tab-hist').classList.toggle('active', !flow);
+  if (!flow) renderHist();
+}
+
+function toggleForm() {
+  formOpen = !formOpen;
+  document.getElementById('add-form').classList.toggle('hidden', !formOpen);
+  document.getElementById('plus-icon').textContent = formOpen ? '-' : '+';
+  document.getElementById('toggle-label').textContent = formOpen ? 'CLOSE' : 'ADD INCOMING DEPOSIT';
+  if (formOpen) document.getElementById('f-source').focus();
+}
+
+function addEntry() {
+  var src = document.getElementById('f-source').value.trim();
+  var amt = parseFloat(document.getElementById('f-amount').value);
+  var dt  = document.getElementById('f-date').value;
+  var st  = document.getElementById('f-status').value;
+  var tp  = document.getElementById('f-type').value;
+  var nt  = document.getElementById('f-note').value.trim();
+
+  if (!src || isNaN(amt) || amt <= 0) {
+    var el = document.getElementById('f-source');
+    el.style.borderColor = '#ff4444';
+    setTimeout(function() { el.style.borderColor = ''; }, 1500);
+    return;
+  }
+  entries.unshift({ id: Date.now(), source: src, amount: amt, date: dt, status: st, type: tp, note: nt });
+  save(); render();
+  document.getElementById('f-source').value = '';
+  document.getElementById('f-amount').value = '';
+  document.getElementById('f-date').value = '';
+  document.getElementById('f-note').value = '';
+  document.getElementById('f-status').value = 'pending';
+  document.getElementById('f-type').value = 'Deposit';
+  toggleForm();
+}
+
+function deleteEntry(id) {
+  entries = entries.filter(function(e) { return e.id !== id; });
+  save(); render();
+}
+
+function markConfirmed(id) {
+  var e = entries.filter(function(e) { return e.id === id; })[0];
+  if (e) { e.status = 'confirmed'; save(); render(); }
+}
+
+function markReceived(id) {
+  var e = entries.filter(function(e) { return e.id === id; })[0];
+  if (e) {
+    e.status = 'received';
+    if (!e.date) e.date = new Date().toISOString().slice(0, 10);
+    save(); render();
+  }
+}
+
+function openEdit(id) {
+  var e = entries.filter(function(e) { return e.id === id; })[0];
+  if (!e) return;
+  var old = document.getElementById('edit-modal');
+  if (old) old.remove();
+  var bg = document.createElement('div');
+  bg.className = 'modal-bg'; bg.id = 'edit-modal';
+
+  var box = document.createElement('div'); box.className = 'modal-box';
+
+  function row(label, inputHtml) {
+    return '<div class="form-row"><div class="form-label">' + label + '</div>' + inputHtml + '</div>';
+  }
+
+  box.innerHTML =
+    '<div class="modal-title">// Edit Deposit</div>' +
+    row('Source', '<input class="form-input" id="e-source" type="text" value="">') +
+    row('Amount ($)', '<input class="form-input" id="e-amount" type="number" step="0.01" min="0" inputmode="decimal" value="' + e.amount + '">') +
+    row('Date', '<input class="form-input" id="e-date" type="date" value="' + (e.date || '') + '">') +
+    row('Status',
+      '<select class="form-input" id="e-status">' +
+      '<option value="pending">Pending</option>' +
+      '<option value="confirmed">Confirmed</option>' +
+      '<option value="received">Received</option>' +
+      '</select>') +
+    row('Note', '<input class="form-input" id="e-note" type="text" value="">') +
+    '<div class="modal-btns">' +
+      '<button class="btn-cancel" onclick="closeEdit()">Cancel</button>' +
+      '<button class="btn-save" onclick="saveEdit(' + id + ')">// Save</button>' +
+    '</div>';
+
+  bg.appendChild(box);
+  bg.addEventListener('click', function(ev) { if (ev.target === bg) closeEdit(); });
+  document.body.appendChild(bg);
+
+  document.getElementById('e-source').value = e.source;
+  document.getElementById('e-note').value = e.note || '';
+  document.getElementById('e-status').value = e.status;
+}
+
+function closeEdit() {
+  var m = document.getElementById('edit-modal');
+  if (m) m.remove();
+}
+
+function saveEdit(id) {
+  var e = entries.filter(function(e) { return e.id === id; })[0];
+  if (!e) return;
+  var amt = parseFloat(document.getElementById('e-amount').value);
+  if (isNaN(amt) || amt <= 0) return;
+  e.source = document.getElementById('e-source').value.trim() || e.source;
+  e.amount = amt;
+  e.date = document.getElementById('e-date').value;
+  e.status = document.getElementById('e-status').value;
+  e.note = document.getElementById('e-note').value.trim();
+  save(); render(); closeEdit();
+}
+
+function render() {
+  var confirmed = 0, pending = 0, received = 0;
+  entries.forEach(function(e) {
+    if (e.status === 'confirmed') confirmed += e.amount;
+    else if (e.status === 'pending') pending += e.amount;
+    else received += e.amount;
+  });
+
+  document.getElementById('top-total').textContent = fmt(confirmed);
+  document.getElementById('ticker').textContent = fmt(confirmed + pending);
+  document.getElementById('s-confirmed').textContent = fmt(confirmed);
+  document.getElementById('s-pending').textContent = fmt(pending);
+  document.getElementById('s-received').textContent = fmt(received);
+
+  var active = entries.filter(function(e) { return e.status !== 'received'; });
+  var c = document.getElementById('feed-container');
+  var em = document.getElementById('feed-empty');
+
+  if (!active.length) { c.innerHTML = ''; em.classList.remove('hidden'); return; }
+  em.classList.add('hidden');
+
+  var html = '';
+  active.forEach(function(e) {
+    var cd = countdown(e.date);
+    var overdue = cd.indexOf('OVERDUE') !== -1;
+    var dl = e.date ? new Date(e.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase() : '--';
+    html += '<div class="entry ' + e.status + '">';
+    html += '<div class="e-timeline"><div class="e-dot"></div><div class="e-line"></div></div>';
+    html += '<div class="e-body">';
+    html += '<div class="e-header"><div class="e-source">' + e.source + '</div><div class="e-amount">' + fmt(e.amount) + '</div></div>';
+    html += '<div class="e-meta">';
+    html += '<div class="meta-row"><span>DATE</span>' + dl + '</div>';
+    html += '<div class="meta-row"><span>TYPE</span>' + e.type + '</div>';
+    if (e.note) html += '<div class="meta-row"><span>NOTE</span>' + e.note + '</div>';
+    html += '</div>';
+    if (cd) html += '<div class="countdown' + (overdue ? ' overdue' : '') + '"> &gt; ' + cd + '</div>';
+    html += '<div class="e-badges"><span class="badge ' + e.status + '">' + e.status + '</span>';
+    html += '<div class="e-actions">';
+    if (e.status === 'pending') html += '<button class="btn-sm ok" onclick="markConfirmed(' + e.id + ')">Confirm</button>';
+    html += '<button class="btn-sm" onclick="markReceived(' + e.id + ')">Received</button>';
+    html += '<button class="btn-sm" onclick="openEdit(' + e.id + ')">Edit</button>';
+    html += '<button class="btn-sm" onclick="deleteEntry(' + e.id + ')">Remove</button>';
+    html += '</div></div></div></div>';
+  });
+  c.innerHTML = html;
+}
+
+function renderHist() {
+  var got = entries.filter(function(e) { return e.status === 'received'; });
+  var c = document.getElementById('hist-container');
+  var em = document.getElementById('hist-empty');
+  if (!got.length) { c.innerHTML = ''; em.classList.remove('hidden'); return; }
+  em.classList.add('hidden');
+
+  var groups = {};
+  got.forEach(function(e) {
+    var d = e.date ? new Date(e.date + 'T00:00:00') : new Date(e.id);
+    var k = d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
+    if (!groups[k]) groups[k] = [];
+    groups[k].push(e);
+  });
+
+  var html = '';
+  Object.keys(groups).forEach(function(month) {
+    var items = groups[month];
+    var total = 0; items.forEach(function(e) { total += e.amount; });
+    html += '<div class="month-block"><div class="month-head"><span>' + month + '</span><span>' + fmt(total) + '</span></div>';
+    items.forEach(function(e) {
+      var dl = e.date ? new Date(e.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase() : '--';
+      html += '<div class="hist-row"><div><div class="hist-source">' + e.source + '</div><div class="hist-meta">' + dl + ' - ' + e.type + '</div></div><div class="hist-amount">' + fmt(e.amount) + '</div></div>';
+    });
+    html += '</div>';
+  });
+  c.innerHTML = html;
+}
+
+tick();
+setInterval(tick, 10000);
+load();
+render();
+</script>
 </body>
 </html>
