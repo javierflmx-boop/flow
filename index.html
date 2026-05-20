@@ -481,7 +481,167 @@
   /* Hidden when form closed */
   .hidden { display: none; }
 
-  /* ─── SCROLLBAR ─── */
+  /* ─── EDIT MODAL ─── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.88);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-box {
+    background: #0a0a0a;
+    border: 1px solid #2a2a2a;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 420px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .modal-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: #00f5de;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .btn-save {
+    flex: 1;
+    background: #FFB800;
+    color: #000;
+    border: none;
+    border-radius: 6px;
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 12px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+
+  .btn-cancel {
+    background: none;
+    border: 1px solid #2a2a2a;
+    color: #008f80;
+    border-radius: 6px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 12px 18px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+
+  /* ─── TABS ─── */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid #1a1a1a;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 14px 0;
+    text-align: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: none;
+    background: none;
+    transition: all 0.2s;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+
+  .tab.flow-tab        { color: #008f80; }
+  .tab.flow-tab.active { color: #00f5de; border-bottom-color: #00f5de; }
+
+  .tab.history-tab        { color: #7a6000; }
+  .tab.history-tab.active { color: #FFB800; border-bottom-color: #FFB800; }
+
+  /* ─── HISTORY ─── */
+  .history-section { padding: 24px 20px; }
+
+  .month-group { margin-bottom: 32px; }
+
+  .month-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: #FFB800;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #1a1a1a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .month-total {
+    font-size: 13px;
+    color: #FFB800;
+    opacity: 0.8;
+  }
+
+  .history-entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 12px 0;
+    border-bottom: 1px solid #111;
+    gap: 12px;
+  }
+
+  .history-entry:last-child { border-bottom: none; }
+
+  .h-source {
+    font-size: 13px;
+    color: #00c8b4;
+    flex: 1;
+  }
+
+  .h-meta {
+    font-size: 11px;
+    color: #008f80;
+    margin-top: 3px;
+  }
+
+  .h-amount {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: #FFB800;
+    white-space: nowrap;
+  }
+
+  .history-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: #008f80;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* ─── Scrollbar ─── */
   ::-webkit-scrollbar { width: 4px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: rgba(0,229,204,0.3); border-radius: 2px; }
@@ -518,6 +678,15 @@
     <div class="s-value received" id="sum-received">$0</div>
   </div>
 </div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab flow-tab active" id="tab-flow" onclick="switchTab('flow')">// Flow</button>
+  <button class="tab history-tab" id="tab-history" onclick="switchTab('history')">// History</button>
+</div>
+
+<!-- FLOW PANEL -->
+<div id="panel-flow">
 
 <!-- ADD FORM -->
 <div class="add-section" style="margin-top:24px;">
@@ -581,7 +750,77 @@
   <div class="empty-state hidden" id="empty-state">No deposits logged yet</div>
 </div>
 
+</div><!-- end panel-flow -->
+
+<!-- HISTORY PANEL -->
+<div id="panel-history" class="hidden">
+  <div class="history-section">
+    <div id="history-container"></div>
+    <div class="history-empty hidden" id="history-empty">No history yet — received payments will appear here by month</div>
+  </div>
+</div>
+
 <script>
+  // ── Tabs ──
+  let activeTab = 'flow';
+  function switchTab(tab) {
+    activeTab = tab;
+    document.getElementById('panel-flow').classList.toggle('hidden', tab !== 'flow');
+    document.getElementById('panel-history').classList.toggle('hidden', tab !== 'history');
+    document.getElementById('tab-flow').classList.toggle('active', tab === 'flow');
+    document.getElementById('tab-history').classList.toggle('active', tab === 'history');
+    if (tab === 'history') renderHistory();
+  }
+
+  // ── History Render ──
+  function renderHistory() {
+    const received = entries.filter(e => e.status === 'received');
+    const container = document.getElementById('history-container');
+    const empty     = document.getElementById('history-empty');
+
+    if (!received.length) {
+      container.innerHTML = '';
+      empty.classList.remove('hidden');
+      return;
+    }
+    empty.classList.add('hidden');
+
+    // Group by month
+    const groups = {};
+    received.forEach(e => {
+      const d = e.date ? new Date(e.date + 'T00:00:00') : new Date(e.id);
+      const key = d.toLocaleDateString('en-US', { month:'long', year:'numeric' }).toUpperCase();
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(e);
+    });
+
+    container.innerHTML = Object.entries(groups).map(([month, items]) => {
+      const total = items.reduce((s, e) => s + e.amount, 0);
+      const rows = items.map(e => {
+        const dateLabel = e.date
+          ? new Date(e.date + 'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase()
+          : '—';
+        return `
+          <div class="history-entry">
+            <div>
+              <div class="h-source">${e.source}</div>
+              <div class="h-meta">${dateLabel} · ${e.type.toUpperCase()}</div>
+            </div>
+            <div class="h-amount">${fmt(e.amount)}</div>
+          </div>`;
+      }).join('');
+
+      return `
+        <div class="month-group">
+          <div class="month-label">
+            <span>${month}</span>
+            <span class="month-total">${fmt(total)}</span>
+          </div>
+          ${rows}
+        </div>`;
+    }).join('');
+  }
+
   // ── Clock ──
   function updateClock() {
     const now = new Date();
@@ -640,7 +879,11 @@
   // ── Mark received ──
   function markReceived(id) {
     const e = entries.find(e => e.id === id);
-    if (e) { e.status = 'received'; save(); render(); }
+    if (e) {
+      e.status = 'received';
+      if (!e.date) e.date = new Date().toISOString().split('T')[0];
+      save(); render();
+    }
   }
 
   // ── Mark confirmed ──
@@ -686,7 +929,15 @@
     }
     empty.classList.add('hidden');
 
-    container.innerHTML = entries.map((e, i) => {
+    const active = entries.filter(e => e.status !== 'received');
+
+    if (!active.length) {
+      container.innerHTML = '';
+      empty.classList.remove('hidden');
+      return;
+    }
+
+    container.innerHTML = active.map((e, i) => {
       const cd = e.status !== 'received' ? countdown(e.date) : '';
       const cdColor = cd.includes('OVERDUE') ? '#ff5050' : 'var(--teal)';
       const dateLabel = e.date ? new Date(e.date + 'T00:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }).toUpperCase() : '—';
@@ -720,6 +971,7 @@
               <div class="entry-actions">
                 ${confirmBtn}
                 ${receiveBtn}
+                <button class="btn-sm" onclick="openEdit(${e.id})">Edit</button>
                 <button class="btn-sm del" onclick="deleteEntry(${e.id})">Remove</button>
               </div>
             </div>
@@ -734,6 +986,74 @@
 
   function save() {
     localStorage.setItem('incoming_entries', JSON.stringify(entries));
+  }
+
+  // ── Edit ──
+  function openEdit(id) {
+    const e = entries.find(e => e.id === id);
+    if (!e) return;
+
+    // Remove existing modal if any
+    const existing = document.getElementById('edit-modal');
+    if (existing) existing.remove();
+
+    const modal = document.createElement('div');
+    modal.className = 'modal-overlay';
+    modal.id = 'edit-modal';
+    modal.innerHTML = `
+      <div class="modal-box">
+        <div class="modal-title">// Edit Deposit</div>
+        <div class="form-row">
+          <div class="form-label">Source / Job</div>
+          <input class="form-input" id="e-source" value="${e.source}">
+        </div>
+        <div class="form-row">
+          <div class="form-label">Amount ($)</div>
+          <input class="form-input" id="e-amount" type="number" value="${e.amount}" step="0.01" min="0">
+        </div>
+        <div class="form-row">
+          <div class="form-label">Expected Date</div>
+          <input class="form-input" id="e-date" type="date" value="${e.date || ''}">
+        </div>
+        <div class="form-row">
+          <div class="form-label">Status</div>
+          <select class="form-input" id="e-status">
+            <option value="pending"  ${e.status==='pending'  ? 'selected':''}>Pending</option>
+            <option value="confirmed"${e.status==='confirmed'? 'selected':''}>Confirmed</option>
+            <option value="received" ${e.status==='received' ? 'selected':''}>Received</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-label">Note</div>
+          <input class="form-input" id="e-note" value="${e.note || ''}">
+        </div>
+        <div class="modal-actions">
+          <button class="btn-cancel" onclick="closeEdit()">Cancel</button>
+          <button class="btn-save" onclick="saveEdit(${id})">// Save</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    modal.addEventListener('click', function(ev){ if(ev.target===modal) closeEdit(); });
+  }
+
+  function closeEdit() {
+    const modal = document.getElementById('edit-modal');
+    if (modal) modal.remove();
+  }
+
+  function saveEdit(id) {
+    const e = entries.find(e => e.id === id);
+    if (!e) return;
+    const newAmount = parseFloat(document.getElementById('e-amount').value);
+    if (isNaN(newAmount) || newAmount <= 0) return;
+    e.source = document.getElementById('e-source').value.trim() || e.source;
+    e.amount = newAmount;
+    e.date   = document.getElementById('e-date').value;
+    e.status = document.getElementById('e-status').value;
+    e.note   = document.getElementById('e-note').value.trim();
+    save();
+    render();
+    closeEdit();
   }
 
   // ── Notes ──
