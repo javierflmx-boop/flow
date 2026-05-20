@@ -641,6 +641,40 @@
     text-transform: uppercase;
   }
 
+  /* ─── BOTTOM TICKER ─── */
+  .bottom-ticker {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #000;
+    border-top: 1px solid #1e1e1e;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 500;
+  }
+
+  .ticker-label {
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    color: #008f80;
+    text-transform: uppercase;
+  }
+
+  .ticker-amount {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: #FFB800;
+    opacity: 0.65;
+    letter-spacing: 1px;
+  }
+
+  /* push content above ticker */
+  body { padding-bottom: 52px; }
+
   /* ─── Scrollbar ─── */
   ::-webkit-scrollbar { width: 4px; }
   ::-webkit-scrollbar-track { background: transparent; }
@@ -654,11 +688,7 @@
   <div class="clock-box">
     <div class="clock" id="clock">00:00</div>
   </div>
-  <div>
-    <div class="app-label">FLOW // 407</div>
-  </div>
   <div class="total-pill">
-    <div class="total-label">Total In</div>
     <div class="total-amount" id="total-display">$0.00</div>
   </div>
 </div>
@@ -917,7 +947,8 @@
     });
 
     const total = confirmed + pending;
-    document.getElementById('total-display').textContent = fmt(total);
+    document.getElementById('total-display').textContent = fmt(confirmed);
+    document.getElementById('ticker-total').textContent = fmt(total);
     document.getElementById('sum-confirmed').textContent = fmt(confirmed);
     document.getElementById('sum-pending').textContent   = fmt(pending);
     document.getElementById('sum-received').textContent  = fmt(received);
@@ -1064,5 +1095,11 @@
 
   render();
 </script>
+<!-- BOTTOM TICKER -->
+<div class="bottom-ticker">
+  <div class="ticker-label">// Full Pipeline</div>
+  <div class="ticker-amount" id="ticker-total">$0.00</div>
+</div>
+
 </body>
 </html>
