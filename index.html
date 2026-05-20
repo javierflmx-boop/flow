@@ -56,10 +56,12 @@
     margin-bottom: 8px;
   }
   .goal-label {
-    font-size: 10px;
-    letter-spacing: 2.5px;
-    color: var(--teal-faint);
-    text-transform: uppercase;
+    font-size: 10px; letter-spacing: 2.5px; color: var(--teal-faint); text-transform: uppercase;
+  }
+  .goal-amt-btn {
+    background: none; border: none; border-bottom: 1px dashed var(--teal-faint);
+    color: var(--teal-dim); font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; cursor: pointer; padding: 0;
   }
   .goal-pct {
     font-family: 'Orbitron', monospace;
@@ -230,7 +232,7 @@
 
 <div class="goal-wrap">
   <div class="goal-top">
-    <div class="goal-label">// 2025 Goal &nbsp;$100,000</div>
+    <div class="goal-label">// Goal &nbsp;<button class="goal-amt-btn" id="goal-amt-btn" onclick="editGoal()">$100,000</button></div>
     <div class="goal-pct" id="goal-pct">0%</div>
   </div>
   <div class="goal-track">
@@ -322,6 +324,7 @@
 <script>
 var entries = [];
 var formOpen = false;
+var goalAmount = 100000;
 
 function sGet(k) {
   try { return localStorage.getItem(k) || ''; } catch(x) { return ''; }
@@ -335,6 +338,39 @@ function load() {
   if (raw) { try { entries = JSON.parse(raw); } catch(x) { entries = []; } }
   var notes = sGet('flow_notes');
   if (notes) document.getElementById('notes-area').value = notes;
+  var g = sGet('flow_goal');
+  if (g) { goalAmount = parseFloat(g) || 100000; }
+  document.getElementById('goal-amt-btn').textContent = '$' + goalAmount.toLocaleString();
+}
+
+function editGoal() {
+  var old = document.getElementById('edit-modal');
+  if (old) old.remove();
+  var bg = document.createElement('div');
+  bg.className = 'modal-bg'; bg.id = 'edit-modal';
+  var box = document.createElement('div'); box.className = 'modal-box';
+  box.innerHTML =
+    '<div class="modal-title">// Set Your Goal</div>' +
+    '<div class="form-row"><div class="form-label">Goal Amount ($)</div>' +
+    '<input class="form-input" id="g-amount" type="number" inputmode="decimal" min="1" value="' + goalAmount + '"></div>' +
+    '<div class="modal-btns">' +
+    '<button class="btn-cancel" onclick="closeEdit()">Cancel</button>' +
+    '<button class="btn-save" onclick="saveGoal()">// Save</button>' +
+    '</div>';
+  bg.appendChild(box);
+  bg.addEventListener('click', function(ev) { if (ev.target === bg) closeEdit(); });
+  document.body.appendChild(bg);
+  setTimeout(function() { document.getElementById('g-amount').focus(); }, 100);
+}
+
+function saveGoal() {
+  var v = parseFloat(document.getElementById('g-amount').value);
+  if (isNaN(v) || v <= 0) return;
+  goalAmount = v;
+  sSet('flow_goal', goalAmount);
+  document.getElementById('goal-amt-btn').textContent = '$' + goalAmount.toLocaleString();
+  closeEdit();
+  render();
 }
 
 function save() { sSet('flow_entries', JSON.stringify(entries)); }
@@ -487,7 +523,7 @@ function render() {
   document.getElementById('s-pending').textContent = fmt(pending);
   document.getElementById('s-received').textContent = fmt(received);
 
-  var goal = 100000;
+  var goal = goalAmount;
   var total = confirmed + pending + received;
   var pct = Math.min(100, Math.round((total / goal) * 100));
   var left = Math.max(0, goal - total);
