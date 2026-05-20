@@ -27,14 +27,15 @@
     border-left: 3px solid #1e1e1e;
   }
   .header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 24px 20px 18px; border-bottom: 1px solid #1e1e1e;
+    display: flex; align-items: center; justify-content: center;
+    padding: 28px 20px 22px; border-bottom: 1px solid #1e1e1e;
+    flex-direction: column; gap: 4px;
   }
-  .clock {
-    font-family: 'Orbitron', monospace; font-size: 26px; font-weight: 900;
-    letter-spacing: 3px; border: 2px solid var(--teal); padding: 6px 14px; border-radius: 8px;
+  .header-label {
+    font-size: 10px; letter-spacing: 3px; color: var(--teal-faint);
+    text-transform: uppercase;
   }
-  .top-total { font-family: 'Orbitron', monospace; font-size: 36px; font-weight: 900; color: var(--gold); }
+  .top-total { font-family: 'Orbitron', monospace; font-size: 48px; font-weight: 900; color: var(--gold); text-align: center; line-height: 1; }
   .summary { display: flex; border-bottom: 1px solid #1e1e1e; }
   .sum-item { flex: 1; padding: 12px 14px; border-right: 1px solid #1e1e1e; }
   .sum-item:last-child { border-right: none; }
@@ -208,7 +209,7 @@
 <body>
 
 <div class="header">
-  <div class="clock" id="clock">00:00</div>
+  <div class="header-label">// Confirmed</div>
   <div class="top-total" id="top-total">$0.00</div>
 </div>
 
@@ -339,13 +340,6 @@ function load() {
 function save() { sSet('flow_entries', JSON.stringify(entries)); }
 
 function saveNotes() { sSet('flow_notes', document.getElementById('notes-area').value); }
-
-function tick() {
-  var d = new Date();
-  var h = ('0' + d.getHours()).slice(-2);
-  var m = ('0' + d.getMinutes()).slice(-2);
-  document.getElementById('clock').textContent = h + ':' + m;
-}
 
 function fmt(n) {
   return '$' + Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -564,8 +558,6 @@ function renderHist() {
   c.innerHTML = html;
 }
 
-tick();
-setInterval(tick, 10000);
 load();
 render();
 </script>
