@@ -432,6 +432,19 @@ function addEntry() {
   toggleForm();
 }
 
+function moveEntry(id, dir) {
+  var active = entries.filter(function(e) { return e.status !== 'received'; });
+  var all = entries.slice();
+  var idx = all.findIndex(function(e) { return e.id === id; });
+  var newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= all.length) return;
+  var temp = all[idx];
+  all[idx] = all[newIdx];
+  all[newIdx] = temp;
+  entries = all;
+  save(); render();
+}
+
 function deleteEntry(id) {
   entries = entries.filter(function(e) { return e.id !== id; });
   save(); render();
@@ -559,6 +572,8 @@ function render() {
     if (e.status === 'pending') html += '<button class="btn-sm ok" onclick="markConfirmed(' + e.id + ')">Confirm</button>';
     html += '<button class="btn-sm" onclick="markReceived(' + e.id + ')">Received</button>';
     html += '<button class="btn-sm" onclick="openEdit(' + e.id + ')">Edit</button>';
+    html += '<button class="btn-sm" onclick="moveEntry(' + e.id + ',-1)">&#9650;</button>';
+    html += '<button class="btn-sm" onclick="moveEntry(' + e.id + ',1)">&#9660;</button>';
     html += '<button class="btn-sm" onclick="deleteEntry(' + e.id + ')">Remove</button>';
     html += '</div></div></div></div>';
   });
